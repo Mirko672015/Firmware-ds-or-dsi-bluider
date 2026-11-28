@@ -1,0 +1,62 @@
+{
+ "twilight": {
+  "name": "TWiLight Menu++",
+  "version": "v27.25.1",
+  "date": "2026-10-13",
+  "url": "https://github.com/DS-Homebrew/TWiLightMenu/releases/tag/v27.25.1",
+  "file": "https://github.com/DS-Homebrew/TWiLightMenu/releases/download/v27.25.1/TWiLightMenu-Flashcard.7z",
+  "sha": "d53c903481c2ac9f98d369389e2aded394e89600ea69a4a3f770e1e6b6810b62",
+  "size": 40994885,
+  "lic": "GPL-3.0",
+  "repo": "https://github.com/DS-Homebrew/TWiLightMenu",
+  "bootstrap": {
+   "name": "nds-bootstrap",
+   "version": "v2.17.0",
+   "date": "2026-10-11",
+   "url": "https://github.com/DS-Homebrew/nds-bootstrap/releases/tag/v2.17.0",
+   "file": "https://github.com/DS-Homebrew/nds-bootstrap/releases/download/v2.17.0/nds-bootstrap.zip",
+   "sha": "d4ff8d797787c42e820c6ec599f53e738ad9da7d8c3ce6ab9d86101c2e1cfbf8",
+   "size": 1212693,
+   "lic": "GPL-3.0"
+  }
+ },
+ "pico": {
+  "name": "Pico Loader",
+  "version": "v1.7.1",
+  "date": "2026-06-28",
+  "url": "https://github.com/LNH-team/pico-loader/releases/tag/v1.7.1",
+  "file": "https://github.com/LNH-team/pico-loader/releases/download/v1.7.1/Pico_Loader_DSPICO.zip",
+  "sha": "a3eaa2ce0e9a461a2baeda719cce1385e8218521b66f1cf892225c0bedff01b2",
+  "size": 94378,
+  "lic": "Zlib",
+  "repo": "https://github.com/LNH-team/pico-loader",
+  "assets": {
+   "Pico_Loader_ACE3DS.zip": 94111,
+   "Pico_Loader_AK2.zip": 95618,
+   "Pico_Loader_AKRPG.zip": 95618,
+   "Pico_Loader_DATEL.zip": 94999,
+   "Pico_Loader_DSPICO.zip": 94378,
+   "Pico_Loader_DSTT.zip": 95838,
+   "Pico_Loader_EZP.zip": 94147,
+   "Pico_Loader_G003.zip": 94088,
+   "Pico_Loader_M3CF.zip": 94912,
+   "Pico_Loader_M3DS.zip": 94414,
+   "Pico_Loader_MMCF.zip": 94705,
+   "Pico_Loader_MPCF.zip": 94690,
+   "Pico_Loader_R4.zip": 94262,
+   "Pico_Loader_R4iDSN.zip": 95618,
+   "Pico_Loader_STARGATE.zip": 94074,
+   "Pico_Loader_SUPERCARD.zip": 96678,
+   "Pico_Loader_SUPERCARDCF.zip": 94705
+  }
+ },
+ "dspico": {
+  "name": "DSpico firmware",
+  "version": "v1.0.1",
+  "date": "2026-02-20",
+  "url": "https://github.com/LNH-team/dspico-firmware/releases/tag/v1.0.1",
+  "lic": "Zlib",
+  "repo": "https://github.com/LNH-team/dspico-firmware",
+  "note": "sin binarios publicados: se compila con ./compile.sh y sale build/DSpico.uf2"
+ }
+}

@@ -1,0 +1,59 @@
+==========================================================
+ PAQUETE PARA LA microSD DE TU TARJETA DS
+==========================================================
+
+Tarjeta   : {{NAME}}
+Software  : {{SOFTWARE}}
+Firmware  : {{VERSION}}
+Kernel    : {{KERNEL}}
+AddOns    : {{ADDONS}}
+Copiado   : {{DATE}} (desde {{HOST}})
+
+----------------------------------------------------------
+QUE HAY DENTRO DEL ZIP
+----------------------------------------------------------
+{{TREE}}
+
+----------------------------------------------------------
+PASOS
+----------------------------------------------------------
+1. Formatea la microSD en FAT32 (si ya lo esta, no hace falta).
+2. Descomprime este zip EN LA RAIZ de la microSD, no dentro de
+   una carpeta: las carpetas _nds, _pico, roms, etc. deben quedar
+   en la raiz.
+3. Expulsa la tarjeta de forma segura.
+4. Metela en la flashcart y enciende la consola.
+5. Copia tus juegos (.nds) a la carpeta de roms o GAMES.
+
+----------------------------------------------------------
+NOTAS
+----------------------------------------------------------
+{{NOTES}}
+
+----------------------------------------------------------
+ORIGEN Y LICENCIAS
+----------------------------------------------------------
+{{CREDITS}}
+
+Este paquete se genero en tu navegador: el firmware se copia
+tal cual viene del proyecto oficial, sin modificarlo.
+
+----------------------------------------------------------
+HOMEBREW MENU (_homebrew/hbmenu) - SOLO SI LO PEDISTE
+----------------------------------------------------------
+Viene del proyecto devkitPro nds-hb-menu 0.11.0 (GPL-2.0).
+OJO: NO esta en la raiz a proposito. Los archivos BOOT.NDS,
+_ds_menu.dat, akmenu4.nds, TTMENU.DAT, SCFW.SC, etc. del
+Homebrew Menu SUSTITUIRIAN el arranque de TWiLight Menu++.
+
+Si quieres usar el Homebrew Menu en lugar de TWiLight:
+1. Copia el CONTENIDO de _homebrew/hbmenu a la raiz de la
+   microSD (sobrescribiendo), o solo el BOOT.NDS y el
+   bootstrap de tu tarjeta (R4 original, EZ5, DSTT, Acekard 2i).
+2. Copia la carpeta nds/ a la raiz: ahi van las apps homebrew
+   (.nds). Incluye ftpd y dslink para pasar archivos por wifi.
+3. En DSi: copia tambien private/ a la raiz.
+4. Para volver a TWiLight, restaura su BOOT.NDS.
+
+Las apps homebrew sueltas (.nds) se pueden lanzar tambien
+desde TWiLight copiandolas a roms/nds.

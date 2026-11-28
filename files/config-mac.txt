@@ -1,0 +1,37 @@
+# ------------------------------------------------------------------
+#  Configuracion de ejemplo - tarjeta flashcart DS (macOS)
+#  Cartucho: {{NAME}}
+#  Sistema:  {{OS}} ({{OSFILE}})
+#  Fecha:    {{DATE}}
+#
+#  OJO: al pasar de macOS a FAT32 pueden aparecer archivos
+#  ._NOMBRE (metadatos). Borralos con:
+#     dot_clean -m /Volumes/TU_SD
+# ------------------------------------------------------------------
+
+[system]
+cart_name   = {{NAME}}
+os_file     = {{OSFILE}}
+boot_file   = {{OSFILE}}
+language    = es
+region      = EUR
+autoboot    = 1
+
+[video]
+output      = 0
+brightness  = 3
+screen_swap = 0
+
+[sound]
+volume      = 3
+mute        = 0
+
+[save]
+save_dir    = SAVES
+autosave    = 1
+save_type   = auto
+
+[paths]
+roms        = GAMES
+cheats      = CHEATS
+themes      = THEMES

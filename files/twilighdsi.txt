@@ -1,0 +1,67 @@
+==========================================================
+ TWiLight Menu++ PARA DSi
+==========================================================
+
+Tarjeta   : {{NAME}}
+Software  : {{SOFTWARE}}
+Firmware  : {{VERSION}}
+AddOns    : {{ADDONS}}
+Copiado   : {{DATE}} (desde {{HOST}})
+
+----------------------------------------------------------
+QUE HAY DENTRO DEL ZIP
+----------------------------------------------------------
+{{TREE}}
+
+----------------------------------------------------------
+ANTES DE EMPEZAR: QUE NECESITA TU DSi
+----------------------------------------------------------
+TWiLight Menu++ no se puede instalar en una DSi virgen.
+Necesitas UNA de estas dos cosas:
+
+  A) Unlaunch instalado (lo normal hoy).
+     - Unlaunch arranca BOOT.NDS desde la raiz de la SD.
+     - En Unlaunch, elige "BOOT.NDS" y listo.
+
+  B) hiyaCFW (menu de la DSi parcheado en la SD).
+     - Copia la carpeta title/ a la SD (es el acceso
+       directo "TWiLight Menu++" del menu de la DSi).
+     - El resto de archivos va igual a la raiz.
+
+Si tu consola no tiene Unlaunch ni hiyaCFW, primero hay que
+instalarlos (necesitas una flashcart o un juego DSiWare
+concreto segun el metodo). Eso NO se hace desde este zip.
+
+----------------------------------------------------------
+PASOS
+----------------------------------------------------------
+1. Formatea la SD en FAT32.
+2. Descomprime este zip EN LA RAIZ de la SD, no dentro de
+   una carpeta: BOOT.NDS, _nds, roms y title deben quedar
+   en la raiz.
+3. Expulsa la SD de forma segura.
+4. Enciende la DSi:
+   - con Unlaunch: elige BOOT.NDS en el menu.
+   - con hiyaCFW: abre el icono "TWiLight Menu++".
+5. Copia tus juegos a roms/nds (DS), roms/dsi (DSiWare y
+   exclusivos de DSi) y roms/gba (Game Boy Advance).
+
+----------------------------------------------------------
+NOTAS
+----------------------------------------------------------
+{{NOTES}}
+
+- ntrboot.nds solo sirve para flashear una flashcart con
+  ntrboot; si no sabes que es, ignoralo.
+- manual.srldr es el manual integrado (20 MB): si te sobra
+  espacio en la SD, puedes borrarlo y todo sigue funcionando.
+- Los juegos de DSi (roms/dsi) necesitan nds-bootstrap y una
+  consola DSi; no funcionan en una DS normal.
+
+----------------------------------------------------------
+ORIGEN Y LICENCIAS
+----------------------------------------------------------
+{{CREDITS}}
+
+Este paquete se genero en tu navegador: el firmware se copia
+tal cual viene del proyecto oficial, sin modificarlo.

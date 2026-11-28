@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashCart Builder · firmware real para la microSD de tu tarjeta DS</title>
+<style>
+  :root{
+    --bg:#0d1117;
+    --panel:#151b23;
+    --panel-2:#1b232d;
+    --line:#28313d;
+    --text:#e7edf4;
+    --muted:#8b9aab;
+    --accent:#5ee0a0;
+    --accent-2:#3fb984;
+    --warn:#f0b34b;
+    --radius:14px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 12% -10%, #17342a 0%, transparent 60%),
+      radial-gradient(700px 400px at 100% 0%, #1a2536 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh;
+    padding:28px 18px 70px;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+
+  header .kicker{
+    font:600 12px/1 var(--mono);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 10px;
+  }
+  header h1{
+    margin:0 0 8px;
+    font-size:clamp(26px,4.6vw,40px);
+    line-height:1.12;
+    letter-spacing:-.02em;
+  }
+  header p.lead{margin:0 0 26px;color:var(--muted);max-width:64ch}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-bottom:16px;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px -30px #000;
+  }
+  .step-head{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .step-num{
+    flex:0 0 auto;
+    width:26px;height:26px;border-radius:50%;
+    display:grid;place-items:center;
+    font:700 13px/1 var(--mono);
+    background:rgba(94,224,160,.12);
+    color:var(--accent);
+    border:1px solid rgba(94,224,160,.35);
+  }
+  .step-head h2{margin:0;font-size:16px;letter-spacing:.01em}
+  .hint{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+
+  label{display:block;font-size:13px;font-weight:600;color:#c3d0de;margin:0 0 7px;letter-spacing:.01em}
+  input[type=text],input[type=search],select{
+    width:100%;
+    padding:12px 13px;
+    background:#0e141b;
+    border:1px solid var(--line);
+    border-radius:10px;
+    color:var(--text);
+    font:inherit;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input[type=text]:focus,input[type=search]:focus,select:focus{
+    border-color:var(--accent-2);
+    box-shadow:0 0 0 3px rgba(94,224,160,.13);
+  }
+  input::placeholder{color:#5d6b7b}
+  select{cursor:pointer}
+
+  .os-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  @media (max-width:680px){.os-grid{grid-template-columns:1fr}}
+  .os{
+    position:relative;
+    display:block;
+    cursor:pointer;
+    border:1px solid var(--line);
+    background:#10171f;
+    border-radius:12px;
+    padding:14px 44px 13px 14px;
+    transition:border-color .15s, background .15s, transform .12s;
+  }
+  .os:hover{border-color:#3a4757;transform:translateY(-1px)}
+  .os input{position:absolute;opacity:0;pointer-events:none}
+  .os .os-name{font-weight:650;font-size:14.5px;display:block}
+  .os .os-sub{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
+  .os .os-tag{
+    display:inline-block;margin-top:8px;
+    font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+    color:#9fe9c6;background:rgba(94,224,160,.10);
+    border:1px solid rgba(94,224,160,.28);
+    border-radius:99px;padding:4px 7px;
+  }
+  .os .os-tag.old{color:#f2d49b;background:rgba(240,179,75,.10);border-color:rgba(240,179,75,.3)}
+  .os .dot{
+    position:absolute;top:14px;right:14px;width:15px;height:15px;border-radius:50%;
+    border:1px solid #3a4757;
+  }
+  .os:has(input:checked){
+    border-color:var(--accent-2);
+    background:linear-gradient(180deg,rgba(94,224,160,.10),rgba(94,224,160,.03));
+  }
+  .os:has(input:checked) .dot{
+    border-color:var(--accent);
+    background:var(--accent);
+    box-shadow:0 0 0 3px rgba(94,224,160,.18);
+  }
+  .os:has(input:focus-visible){box-shadow:0 0 0 3px rgba(94,224,160,.2)}
+
+  .host{display:flex;flex-wrap:wrap;gap:8px}
+  .host label{
+    margin:0;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:9px 13px;border:1px solid var(--line);border-radius:99px;
+    background:#10171f;font-size:13px;font-weight:600;color:#b9c7d5;
+    transition:border-color .15s,background .15s;
+  }
+  .host label:has(input:checked){
+    border-color:var(--accent-2);color:#d8f7e8;background:rgba(94,224,160,.09);
+  }
+  .host input{accent-color:var(--accent-2);margin:0}
+
+  .sub{display:none;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+  .sub.show{display:block}
+
+  .suggest{margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .suggest b{color:#cfe6da;font-weight:600}
+
+  .opts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px}
+  .chk{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#c3d0de;font-weight:500;margin:0}
+  .chk input{width:16px;height:16px;accent-color:var(--accent-2)}
+
+  button.go{
+    width:100%;
+    padding:15px 20px;
+    font:650 15.5px/1 inherit;
+    letter-spacing:.01em;
+    color:#06231a;
+    background:linear-gradient(180deg,#6ff0b1,#3fcf92);
+    border:0;
+    border-radius:12px;
+    cursor:pointer;
+    transition:filter .15s, transform .1s;
+  }
+  button.go:hover{filter:brightness(1.06)}
+  button.go:active{transform:translateY(1px)}
+  button.go:disabled{opacity:.55;cursor:not-allowed}
+
+  .progress{
+    margin-top:14px;height:8px;border-radius:99px;background:#0b1016;
+    border:1px solid var(--line);overflow:hidden;display:none;
+  }
+  .progress.show{display:block}
+  .progress i{
+    display:block;height:100%;width:0%;
+    background:linear-gradient(90deg,#3fcf92,#6ff0b1);
+    transition:width .2s;
+  }
+  .status{margin-top:12px;font-size:13.5px;color:var(--muted);min-height:20px}
+  .status.ok{color:var(--accent)}
+  .status.err{color:#ff8f8f}
+
+  .srcbox{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;
+    margin-top:16px;padding:12px 14px;
+    background:#0e141b;border:1px solid var(--line);border-radius:11px;
+    font-size:13px;color:var(--muted);
+  }
+  .srcbox b{color:#d6e2ee;font-weight:650}
+  .srcbox a{color:var(--accent);text-decoration:none;border-bottom:1px dotted rgba(94,224,160,.5)}
+  .srcbox a:hover{border-bottom-style:solid}
+  .pill{
+    font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+    color:#9fe9c6;background:rgba(94,224,160,.10);
+    border:1px solid rgba(94,224,160,.28);border-radius:99px;padding:4px 7px;
+  }
+
+  .tree{
+    font:12.5px/1.7 var(--mono);
+    background:#0b1016;border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;color:#a9bccd;overflow:auto;white-space:pre;max-height:340px;
+  }
+  .tree .dir{color:var(--accent)}
+  .tree .hl{color:#ffd479}
+  .tree .dim{color:#5d6b7b}
+
+  .notes{margin:0;padding-left:20px;color:var(--muted);font-size:13.5px}
+  .notes li{margin-bottom:7px}
+  .notes strong{color:#d6e2ee}
+
+  .warnbox{
+    border-left:3px solid var(--warn);
+    background:rgba(240,179,75,.07);
+    border-radius:8px;
+    padding:12px 14px;font-size:13.5px;color:#e6d5b2;margin-top:14px;
+  }
+  .warnbox b{color:#f7d999}
+  footer{color:#61707f;font-size:12.5px;text-align:center;margin-top:26px}
+  footer a{color:#7d8fa1}
+  code{font:12.5px/1.4 var(--mono);background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:#cfe6da}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">FlashCart Builder</p>
+    <h1>Tu microSD con el firmware ya dentro</h1>
+    <p class="lead">Elige tu tarjeta y el software. La web mete el firmware real en el zip —TWiLight Menu++, nds-bootstrap, Pico Loader y los archivos de autoboot— junto con la configuración y la guía. Descomprimes en la microSD, la metes en la tarjeta y arranca.</p>
+  </header>
+
+  <form id="form" novalidate>
+
+    <section class="card">
+      <div class="step-head"><span class="step-num">1</span><h2>Tu tarjeta</h2></div>
+      <label for="cart">Nombre del modelo</label>
+      <input type="text" id="cart" name="cart" maxlength="48" autocomplete="off"
+             placeholder="Ej.: R4 Gold Pro, DSTT, Acekard 2i, SuperCard DSTWO, DSpico…">
+      <p class="suggest" id="suggest"></p>
+      <div class="sub" id="subPico">
+        <label for="platform">Plataforma de Pico Loader</label>
+        <select id="platform"></select>
+        <p class="hint">Elige la que corresponda a tu tarjeta. Usar la plataforma equivocada puede dañarla.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><span class="step-num">2</span><h2>Software</h2></div>
+      <div class="os-grid" id="osGrid"></div>
+      <div class="sub" id="subGroup">
+        <label for="group">Carpeta de autoboot para tu tarjeta</label>
+        <input type="search" id="groupSearch" placeholder="Busca tu tarjeta: r4i, dstt, acekard, dstwo…" autocomplete="off">
+        <div style="margin-top:10px">
+          <select id="group" size="8" style="font-family:var(--mono);font-size:12.5px"></select>
+        </div>
+        <p class="hint">Lista del README oficial de TWiLight Menu++. <b>BOOT.NDS</b> va en la raíz para arrancar desde el menú de la tarjeta; si tu tarjeta no lo lanza, prueba <b>BOOT_ALT.NDS</b>.</p>
+      </div>
+      <div class="srcbox" id="srcbox"></div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><span class="step-num">3</span><h2>Sistema operativo del ordenador</h2></div>
+      <div class="host">
+        <label><input type="radio" name="host" value="win" checked> Windows</label>
+        <label><input type="radio" name="host" value="mac"> macOS</label>
+        <label><input type="radio" name="host" value="linux"> Linux</label>
+      </div>
+      <p class="hint">Solo cambia los avisos de la guía: FAT32, <code>dot_clean</code> en macOS, <code>sync</code> en Linux.</p>
+      <div class="opts">
+        <label class="chk"><input type="checkbox" id="withCfg" checked> Incluir config de ejemplo</label>
+        <label class="chk"><input type="checkbox" id="withFolders" checked> Incluir carpetas de roms y partidas</label>
+        <label class="chk"><input type="checkbox" id="withKernel" checked> Incluir el kernel oficial de la tarjeta (modo autoboot)</label>
+        <label class="chk"><input type="checkbox" id="addonVC" checked> AddOn de consolas virtuales (emuladores: NES, SNES, GB/GBC, Mega Drive, etc.)</label>
+        <label class="chk"><input type="checkbox" id="addonMM" checked> AddOn multimedia (visor de fotos y reproductores de vídeo)</label>
+        <label class="chk"><input type="checkbox" id="addonGBA" checked> Soporte de Game Boy Advance (GBARunner2 + carpeta roms/gba)</label>
+        <label class="chk"><input type="checkbox" id="addonHB" checked> Homebrew Menu 0.11.0 (launcher devkitPro + apps ftpd/dslink en <code>nds/</code>)</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><span class="step-num">4</span><h2>Descargar</h2></div>
+      <button class="go" type="submit" id="btn">Descargar ZIP con el firmware</button>
+      <div class="progress" id="progress"><i></i></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+
+  </form>
+
+  <section class="card">
+    <div class="step-head"><span class="step-num">5</span><h2>Qué hay en el zip</h2></div>
+    <div class="tree" id="tree"></div>
+    <ol class="notes" style="margin-top:16px">
+      <li><strong>Descomprime en la raíz</strong> de la microSD (FAT32), no dentro de una carpeta.</li>
+      <li>Expulsa la tarjeta de forma segura y métela en la flashcart.</li>
+      <li>Enciende la consola: el menú del software aparece sin más pasos.</li>
+      <li>Copia tus juegos <code>.nds</code> a <code>roms/nds</code> o <code>GAMES</code>.</li>
+    </ol>
+    <div class="warnbox" id="warnbox">
+      <b>Ojo:</b> el firmware va tal cual lo publica cada proyecto (GPL-3.0 / Zlib). La configuración de ejemplo es una plantilla: el software ajusta sus opciones reales desde la propia consola.
+    </div>
+  </section>
+
+  <footer id="footer">Firmware copiado de los repositorios oficiales · el zip se genera en tu navegador</footer>
+</div>
+
+<script onerror="console.error('No se pudo cargar firmware/firmware.js')" src="firmware/firmware.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/autoboot/_groups.js')" src="firmware/autoboot/_groups.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/autoboot/_all.js')" src="firmware/autoboot/_all.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/kernels/_manifest.js')" src="firmware/kernels/_manifest.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/kernels/_meta.js')" src="firmware/kernels/_meta.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/kernels/_map.js')" src="firmware/kernels/_map.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/addons/_manifest.js')" src="firmware/addons/_manifest.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/dsi/_manifest.js')" src="firmware/dsi/_manifest.js"></script>
+<script>
+/* ---------------- mini-zip (store, sin compresión, con CRC32) ---------------- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function dosTime(d) {
+  return ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() / 2)) & 0xFFFF;
+}
+function dosDate(d) {
+  return (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+}
+function makeZip(files, date = new Date()) {
+  const enc = new TextEncoder();
+  const time = dosTime(date), dt = dosDate(date);
+  const parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+    const crc = crc32(data);
+    const isDir = f.name.endsWith('/');
+
+    const local = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, time, true);
+    lv.setUint16(12, dt, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+    parts.push(local);
+    if (!isDir && data.length) parts.push(data);
+
+    const cen = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cen.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, time, true);
+    cv.setUint16(14, dt, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, isDir ? 0x10 : 0, true);
+    cv.setUint32(42, offset, true);
+    cen.set(nameBytes, 46);
+    central.push(cen);
+
+    offset += local.length + (isDir ? 0 : data.length);
+  }
+  const centralSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+
+/* ---------------- catálogo ---------------- */
+const META = (typeof FIRMWARE_META !== 'undefined') ? FIRMWARE_META : null;
+const GROUPS = (typeof AUToboot_GROUPS !== 'undefined') ? AUToboot_GROUPS : [];
+const GROUP_MANIFEST = (typeof AUToboot_ALL !== 'undefined') ? AUToboot_ALL : {};   // manifiestos por grupo
+const KERNELS = (typeof KERNEL_FILES !== 'undefined') ? KERNEL_FILES : {};
+const KERNEL_INFO = (typeof KERNEL_META !== 'undefined') ? KERNEL_META : {};
+const KERNEL_FOR = (typeof KERNEL_MAP !== 'undefined') ? KERNEL_MAP : {};
+const ADDONS = (typeof ADDON_FILES !== 'undefined') ? ADDON_FILES : {};
+const DSI_FW = (typeof DSI_FW_MANIFEST !== 'undefined') ? DSI_FW_MANIFEST : null;   // TWiLight para DSi (SD/CFW)
+const PICO_PLATFORMS = META && META.pico ? Object.keys(META.pico.assets).map(n => n.replace(/^Pico_Loader_|\.zip$/g, '')) : ['DSPICO'];
+
+const SOFTWARE = [
+  {
+    id: 'twilight',
+    name: 'TWiLight Menu++',
+    sub: 'Firmware completo + nds-bootstrap, listo en la SD',
+    tag: 'recomendado',
+    cfg: 'twilightmenu.txt',
+    group: 'DSpico'
+  },
+  {
+    id: 'dsi',
+    name: 'TWiLight Menu++ para DSi',
+    sub: 'Para DSi con SD o con hiyaCFW/Unlaunch: BOOT.NDS + _nds + roms',
+    tag: 'para DSi',
+    cfg: 'twilighdsi.txt',
+    noKernel: true
+  },
+  {
+    id: 'pico',
+    name: 'Pico Loader',
+    sub: 'Cargador de roms para DSpico y muchas flashcarts',
+    tag: 'firmware',
+    cfg: 'pico.txt',
+    platform: 'DSPICO'
+  },
+  {
+    id: 'autoboot',
+    name: 'Kernel de la tarjeta + autoboot',
+    sub: 'Kernel oficial de tu modelo + TWiLight Menu++ para arrancar',
+    tag: 'firmware + kernel',
+    cfg: 'kernel.txt'
+  },
+  {
+    id: 'dspico',
+    name: 'DSpico (solo guía)',
+    sub: 'Su firmware se flashea en la placa; no va en la SD',
+    tag: 'sin binario',
+    old: true,
+    cfg: 'dspico.txt'
+  }
+];
+const HOSTS = { win: { label: 'Windows' }, mac: { label: 'macOS' }, linux: { label: 'Linux' } };
+
+/* ---------------- plantillas ---------------- */
+const TPL = {};
+async function loadTemplates() {
+  const files = [...new Set(SOFTWARE.map(s => s.cfg))].concat(['LEEME.txt']);
+  await Promise.all(files.map(async (f) => {
+    try {
+      const r = await fetch('files/' + f, { cache: 'no-store' });
+      TPL[f] = r.ok ? await r.text() : null;
+    } catch (e) { TPL[f] = null; }
+  }));
+}
+
+/* ---------------- utilidades ---------------- */
+const $ = (s) => document.querySelector(s);
+const form = $('#form'), cartEl = $('#cart'), statusEl = $('#status'), btn = $('#btn'), treeEl = $('#tree');
+const grid = $('#osGrid'), srcbox = $('#srcbox'), prog = $('#progress'), bar = prog.querySelector('i');
+const groupSel = $('#group'), groupSearch = $('#groupSearch'), platformSel = $('#platform'), suggestEl = $('#suggest');
+
+const safeName = (s) => (s || '').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').slice(0, 48);
+const slug = (s) => safeName(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'flashcart';
+const fill = (tpl, vars) => tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
+const fmtSize = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1024).toFixed(0) + ' KB';
+const currentSW = () => SOFTWARE.find(s => s.id === (form.querySelector('input[name="sw"]:checked') || {}).value) || SOFTWARE[0];
+const currentHost = () => (form.querySelector('input[name="host"]:checked') || {}).value || 'win';
+const currentName = () => safeName(cartEl.value) || 'Mi flashcart DS';
+
+/* ---------------- sugerencia por nombre de tarjeta ---------------- */
+function suggest() {
+  const q = slug(cartEl.value);
+  if (!q) { suggestEl.innerHTML = ''; return; }
+  const hits = [];
+  for (const g of GROUPS) {
+    const hay = slug(g.id + ' ' + g.aliases.join(' '));
+    if (hay.includes(q) || g.aliases.some(a => slug(a).includes(q))) hits.push(g);
+  }
+  if (!hits.length) { suggestEl.innerHTML = ''; return; }
+  const g = hits[0];
+  suggestEl.innerHTML = `Coincide con <b>${g.id}</b>` +
+    (g.aliases.length ? ` (${g.aliases.slice(0, 3).join(', ')}…)` : '') +
+    ` · <a href="#" id="applyGroup" style="color:var(--accent)">usar esta carpeta de autoboot</a>`;
+  const link = $('#applyGroup');
+  if (link) link.onclick = (e) => {
+    e.preventDefault();
+    const radio = form.querySelector('input[name="sw"][value="autoboot"]');
+    if (radio) radio.checked = true;
+    groupSel.value = g.id;
+    syncUI();
+  };
+}
+
+/* ---------------- UI ---------------- */
+function buildChoices() {
+  grid.innerHTML = SOFTWARE.map((sw, i) => `
+    <label class="os">
+      <input type="radio" name="sw" value="${sw.id}"${i === 0 ? ' checked' : ''}>
+      <span class="os-name">${sw.name}</span>
+      <span class="os-sub">${sw.sub}</span>
+      <span class="os-tag${sw.old ? ' old' : ''}">${sw.tag}</span>
+      <span class="dot"></span>
+    </label>`).join('');
+
+  platformSel.innerHTML = PICO_PLATFORMS.map(p => `<option value="${p}"${p === 'DSPICO' ? ' selected' : ''}>${p}</option>`).join('');
+  renderGroups('');
+}
+
+function renderGroups(q) {
+  const query = slug(q || '');
+  const keep = groupSel.value;
+  const list = GROUPS.filter(g => !query || slug(g.id + ' ' + g.aliases.join(' ')).includes(query));
+  groupSel.innerHTML = list.map(g => `<option value="${g.id}">${g.id}</option>`).join('');
+  if (keep && list.some(g => g.id === keep)) groupSel.value = keep;
+}
+
+function syncUI() {
+  const sw = currentSW();
+  $('#subPico').classList.toggle('show', sw.id === 'pico');
+  $('#subGroup').classList.toggle('show', sw.id === 'autoboot');
+  renderSrc();
+  renderTree();
+}
+
+function renderSrc() {
+  const sw = currentSW();
+  if (!META) { srcbox.innerHTML = 'No se pudo cargar la información del firmware.'; return; }
+  if (sw.id === 'twilight') {
+    const t = META.twilight, b = t.bootstrap;
+    srcbox.innerHTML =
+      `<span class="pill">firmware incluido</span>` +
+      `<b>TWiLight Menu++ ${t.version}</b> (${t.date}) · ${t.lic} · ` +
+      `<a href="${t.url}" target="_blank" rel="noopener noreferrer">release oficial</a>` +
+      `<span>+ <b>nds-bootstrap ${b.version}</b> (${b.date}) · <a href="${b.url}" target="_blank" rel="noopener noreferrer">release</a></span>`;
+  } else if (sw.id === 'dsi') {
+    const t = META.twilight, b = t.bootstrap;
+    srcbox.innerHTML =
+      `<span class="pill">para DSi</span>` +
+      `<b>TWiLight Menu++ ${t.version}</b> (${t.date}) · ${t.lic} · ` +
+      `<a href="https://github.com/DS-Homebrew/TWiLightMenu/releases/tag/${t.version}" target="_blank" rel="noopener noreferrer">release oficial</a>` +
+      `<span>+ <b>nds-bootstrap ${b.version}</b> · paquete <b>TWiLightMenu-DSi.7z</b></span>` +
+      `<span style="color:#5a6673">En una DSi de verdad necesitas Unlaunch (o hiyaCFW) para arrancar BOOT.NDS desde la SD; con solo la cámara no basta.</span>`;
+  } else if (sw.id === 'pico') {
+    const p = META.pico;
+    srcbox.innerHTML =
+      `<span class="pill">firmware incluido</span>` +
+      `<b>Pico Loader ${p.version}</b> (${p.date}) · ${p.lic} · plataforma <b>${platformSel.value}</b> · ` +
+      `<a href="${p.url}" target="_blank" rel="noopener noreferrer">release oficial</a>`;
+  } else if (sw.id === 'autoboot') {
+    const t = META.twilight;
+    srcbox.innerHTML =
+      `<span class="pill">firmware incluido</span>` +
+      `<b>Autoboot de TWiLight Menu++ ${t.version}</b> · grupo <b>${groupSel.value || '—'}</b> · ` +
+      `<a href="${t.url}" target="_blank" rel="noopener noreferrer">release</a>` +
+      (() => {
+        const kid = KERNEL_FOR[groupSel.value];
+        const k = kid && KERNEL_INFO[kid];
+        if (!k) return `<span style="color:#5a6673">· sin kernel oficial en el archivo</span>`;
+        const n = (KERNELS[kid] || []).length;
+        return `<span>+ kernel <b>${k.label}</b> (${n} archivos) · <a href="${k.url}" target="_blank" rel="noopener noreferrer">descarga original</a></span>`;
+      })();
+  } else {
+    const d = META.dspico;
+    srcbox.innerHTML =
+      `<span class="pill" style="color:#f2d49b;background:rgba(240,179,75,.1);border-color:rgba(240,179,75,.3)">sin binario</span>` +
+      `<b>DSpico firmware ${d.version}</b> (${d.date}) · ${d.lic} · ${d.note} · ` +
+      `<a href="${d.url}" target="_blank" rel="noopener noreferrer">repo oficial</a>`;
+  }
+}
+
+function plan() {
+  const sw = currentSW();
+  const lines = [];
+  const dirs = new Set();
+  const files = [];
+  if (!META) return { files, dirs, lines };
+
+  const addFw = (key, prefix, filter) => {
+    const list = (FIRMWARE[key] && FIRMWARE[key].files) || [];
+    for (const [rel, size] of list) {
+      if (filter && !filter(rel)) continue;
+      files.push({ name: prefix + rel, src: 'firmware/' + key + '/' + rel, size });
+      lines.push(prefix + rel);
+      const parts = rel.split('/');
+      for (let i = 1; i < parts.length; i++) dirs.add(prefix + parts.slice(0, i).join('/'));
+    }
+  };
+
+  const addAddons = () => {
+    const want = [];
+    if ($('#addonVC') && $('#addonVC').checked) want.push('virtualconsole');
+    if ($('#addonMM') && $('#addonMM').checked) want.push('multimedia');
+    if ($('#addonGBA') && $('#addonGBA').checked) want.push('gba');
+    if ($('#addonHB') && $('#addonHB').checked) want.push('hbmenu');
+    for (const key of want) {
+      const list = ADDONS[key] || [];
+      const prefix = key === 'hbmenu' ? '_homebrew/hbmenu/' : '';
+      for (const [rel, size] of list) {
+        files.push({ name: prefix + rel, src: 'firmware/addons/' + key + '/' + rel, size, addon: key });
+        lines.push(prefix + rel);
+        const parts = (prefix + rel).split('/');
+        for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/'));
+      }
+    }
+  };
+
+  if (sw.id === 'twilight') {
+    addFw('twilight', '');
+    if ($('#withFolders').checked) FIRMWARE.twilight.dirs.forEach(d => dirs.add(d));
+    addAddons();
+  } else if (sw.id === 'dsi') {
+    if (DSI_FW) {
+      for (const [rel, size] of DSI_FW.files) {
+        files.push({ name: rel, src: 'firmware/dsi/' + rel, size });
+        lines.push(rel);
+        const parts = rel.split('/');
+        for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/'));
+      }
+      DSI_FW.dirs.forEach(d => dirs.add(d));
+    }
+    addAddons();
+  } else if (sw.id === 'pico') {
+    const plat = platformSel.value;
+    addFw('pico', '_pico/', (rel) => rel.startsWith(plat + '/'));
+    dirs.add('_pico');
+    if ($('#withFolders').checked) { dirs.add('roms/nds'); dirs.add('roms/nds/saves'); }
+  } else if (sw.id === 'autoboot') {
+    const g = groupSel.value;
+    const man = GROUP_MANIFEST[g];
+    if (Array.isArray(man)) {
+      for (const [rel, size] of man) {
+        files.push({ name: rel, src: 'firmware/autoboot/' + g + '/' + rel, size });
+        lines.push(rel);
+        const parts = rel.split('/');
+        for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/'));
+      }
+    }
+    const kid = KERNEL_FOR[g];
+    if ($('#withKernel').checked && kid && KERNELS[kid]) {
+      for (const [rel, size] of KERNELS[kid]) {
+        files.push({ name: rel, src: 'firmware/kernels/' + kid + '/' + rel, size, kernel: kid });
+        lines.push(rel);
+        const parts = rel.split('/');
+        for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/'));
+      }
+    }
+    if ($('#withFolders').checked) { dirs.add('GAMES'); dirs.add('SAVES'); }
+    addAddons();
+  } else if (sw.id === 'dspico') {
+    if ($('#withFolders').checked) { dirs.add('roms/nds'); dirs.add('roms/nds/saves'); }
+  }
+  return { files, dirs, lines };
+}
+
+function renderTree() {
+  const sw = currentSW();
+  const { files, dirs } = plan();
+  if (sw.id === 'autoboot' && !groupSel.value) {
+    treeEl.innerHTML = '<span class="dim">Elige la carpeta de autoboot de tu tarjeta para ver el contenido.</span>';
+    return;
+  }
+  const items = [...new Set(files.map(f => f.name))];
+  const dlist = [...dirs].filter(d => !items.includes(d + '/'));
+  let out = '';
+  const total = files.reduce((a, f) => a + (f.size || 0), 0);
+  if (!items.length && !dlist.length) {
+    out = '<span class="dim">Solo la guía y la config de ejemplo.</span>';
+  } else {
+    out += '<span class="dir">/ (raíz de la microSD)</span>\n';
+    dlist.sort().forEach(d => { out += `├── <span class="dir">${d}/</span>\n`; });
+    items.slice(0, 60).forEach(f => { out += `├── <span class="hl">${f}</span>\n`; });
+    if (items.length > 60) out += `<span class="dim">… y ${items.length - 60} archivos más</span>\n`;
+    out += `\n<span class="dim">${items.length} archivos de firmware · ${fmtSize(total)}</span>`;
+  }
+  treeEl.innerHTML = out;
+}
+
+function setStatus(msg, kind = '') {
+  statusEl.textContent = msg;
+  statusEl.className = 'status' + (kind ? ' ' + kind : '');
+}
+function setProgress(p) {
+  prog.classList.toggle('show', p > 0 && p < 1);
+  bar.style.width = Math.round(p * 100) + '%';
+}
+
+/* ---------------- construir el zip ---------------- */
+async function build() {
+  const sw = currentSW();
+  const name = currentName();
+  const hostKey = currentHost(), host = HOSTS[hostKey];
+  const date = new Date();
+  const version = sw.id === 'twilight' ? `TWiLight Menu++ ${META.twilight.version} + nds-bootstrap ${META.twilight.bootstrap.version}`
+    : sw.id === 'dsi' ? `TWiLight Menu++ ${META.twilight.version} + nds-bootstrap ${META.twilight.bootstrap.version} (DSi)`
+    : sw.id === 'pico' ? `Pico Loader ${META.pico.version} (${platformSel.value})`
+    : sw.id === 'autoboot' ? `TWiLight Menu++ ${META.twilight.version} · autoboot ${groupSel.value || ''}`
+    : `DSpico firmware ${META.dspico.version}`;
+
+  const { files, dirs, lines } = plan();
+  if (sw.id === 'autoboot' && !groupSel.value) throw new Error('elige la carpeta de autoboot de tu tarjeta');
+  if (sw.id === 'autoboot' && !files.length) throw new Error('no se pudo cargar el autoboot de ese grupo');
+  // DSpico no tiene binarios publicados (hay que compilarlos): su zip es solo guia + config,
+  // y sin esta salida intentaria leer archivos que no existen y daria 404.
+  if (sw.id === 'dspico') {
+    lines.push('(DSpico no tiene binarios publicados: este zip lleva solo la guia y la configuracion)');
+  }
+  // comprobar que el manifiesto existe antes de leer: da un mensaje claro en vez de un 404
+  if (sw.id === 'twilight' && !(FIRMWARE && FIRMWARE.twilight)) throw new Error('no se pudo cargar el firmware de TWiLight Menu++');
+  if (sw.id === 'dsi' && !DSI_FW) throw new Error('no se pudo cargar el firmware de TWiLight Menu++ para DSi');
+  if (sw.id === 'pico' && !(FIRMWARE && FIRMWARE.pico)) throw new Error('no se pudo cargar Pico Loader');
+
+  // sin rutas repetidas: si dos paquetes traen el mismo archivo (autoboot + kernel, o un AddOn
+  // que ya viene en TWiLight), se queda una sola version y se avisa en el LEEME.
+  const counts = new Map();
+  for (const f of files) counts.set(f.name, (counts.get(f.name) || 0) + 1);
+  const dupes = [...counts].filter(([, n]) => n > 1).map(([n]) => n);
+  const seen = new Set();
+  const uniq = [];
+  for (const f of files) {
+    if (seen.has(f.name)) continue;
+    seen.add(f.name);
+    uniq.push(f);
+  }
+  if (dupes.length) lines.push('(avisos: ' + dupes.join(', ') + ' venian en dos paquetes; se copia una sola version)');
+
+  const entries = [];
+  const totalBytes = uniq.reduce((a, f) => a + (f.size || 0), 0);
+  let done = 0;
+
+  for (const f of uniq) {
+    setStatus(`Leyendo firmware… ${done}/${uniq.length} archivos`);
+    const r = await fetch(encodeURI(f.src), { cache: 'force-cache' });
+    if (!r.ok) throw new Error(`no se pudo leer ${f.src} (${r.status === 404 ? 'no existe: revisa que la carpeta firmware/ esté junto a index.html' : r.status})`);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (f.size && buf.length !== f.size) throw new Error(`tamaño inesperado en ${f.src}`);
+    entries.push({ name: f.name, data: buf });
+    done++;
+    setProgress(done / (uniq.length + 3));
+  }
+
+  // carpetas
+  for (const d of dirs) entries.push({ name: d + '/', data: '' });
+
+  // config + guía
+  const vars = {
+    NAME: name, SOFTWARE: sw.name, VERSION: version,
+    PLATFORM: platformSel.value, HOST: host.label,
+    DATE: date.toLocaleDateString('es-ES', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+    TREE: (lines.length ? lines.slice(0, 25).map(l => '  ' + l) : ['  (solo guía y configuración)']).join('\n') +
+      (lines.length > 25 ? `\n  … y ${lines.length - 25} más` : ''),
+    ADDONS: (() => {
+      const out = [];
+      if ($('#addonVC') && $('#addonVC').checked) out.push('consolas virtuales (emuladores en _nds/TWiLightMenu/emulators + roms/)');
+      if ($('#addonMM') && $('#addonMM').checked) out.push('multimedia (imageview + apps de video + photos/ y videos/)');
+      if ($('#addonGBA') && $('#addonGBA').checked) out.push('Game Boy Advance (GBARunner2 + roms/gba)');
+      if ($('#addonHB') && $('#addonHB').checked) out.push('Homebrew Menu 0.11.0 en _homebrew/hbmenu (NO se copia a la raiz: sustituiria el arranque de TWiLight)');
+      return out.length ? out.join(' y ') : 'ninguno';
+    })(),
+    KERNEL: (() => {
+      const kid = KERNEL_FOR[groupSel.value];
+      const k = kid && KERNEL_INFO[kid];
+      return k ? `${k.label} (${k.file})` : 'ninguno (usa el que ya tengas en la SD)';
+    })(),
+    NOTES: sw.id === 'twilight'
+      ? '  * Este zip ya trae TWiLight Menu++ completo: no hace falta descargar nada más.\n' +
+        '  * En DSi o 3DS necesitas ademas Unlaunch / CFW para arrancar desde la SD de la consola.\n' +
+        '  * Usa solo copias de seguridad de juegos que poseas.'
+      : sw.id === 'pico'
+      ? '  * Pico Loader necesita la carpeta /_pico con los .bin: ya van incluidos.\n' +
+        '  * Para DSiWare y roms cifradas hace falta /_pico/biosnds7.rom (BIOS ARM7 de una DS).\n' +
+        '  * No cambies la plataforma del cargador por la de otra tarjeta.'
+      : sw.id === 'autoboot'
+      ? `  * El archivo de autoboot del grupo "${groupSel.value}" va en la raiz de la SD.\n` +
+        '  * El kernel propio de la tarjeta se mantiene: esto solo lanza TWiLight Menu++.\n' +
+        '  * Necesita la carpeta /_nds de TWiLight Menu++ en la SD (modo Twilight la crea).'
+      : '  * DSpico: flashea DSpico.uf2 en la placa; la SD solo lleva roms y /BOOT.NDS.'
+  };
+
+  if ($('#withCfg').checked && TPL[sw.cfg]) {
+    let cfg = fill(TPL[sw.cfg], vars);
+    if (hostKey === 'mac') cfg = '# macOS: borra los ._NOMBRE antes de sacar la SD:  dot_clean -m /Volumes/TU_SD\n\n' + cfg;
+    if (hostKey === 'linux') cfg = '# Linux: desmonta antes de sacarla:  sync && sudo umount /mnt/sd\n\n' + cfg;
+    entries.push({ name: sw.cfg.replace('.txt', '.ini'), data: cfg });
+  }
+  entries.push({ name: 'LEEME.txt', data: fill(TPL['LEEME.txt'] || 'LEEME: {{SOFTWARE}} {{VERSION}}', vars) });
+
+  setProgress(0.95);
+  setStatus('Empaquetando…');
+  const blob = makeZip(entries, date);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${slug(name)}-${sw.id}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 8000);
+  setProgress(1);
+
+  const fwSize = files.reduce((s, f) => s + f.size, 0);
+  setStatus(`Listo: ${a.download} · ${files.length} archivos de firmware (${fmtSize(fwSize)}) · zip ${fmtSize(blob.size)}`, 'ok');
+}
+
+/* ---------------- eventos ---------------- */
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  btn.disabled = true;
+  setProgress(0);
+  setStatus('Preparando el paquete…');
+  try {
+    await build();
+  } catch (err) {
+    setStatus('No se pudo generar el zip: ' + err.message, 'err');
+  } finally {
+    btn.disabled = false;
+    setProgress(0);
+  }
+});
+form.addEventListener('change', () => { syncUI(); });
+form.addEventListener('input', (e) => { if (e.target === groupSearch) return; renderTree(); });
+cartEl.addEventListener('input', () => { suggest(); renderTree(); });
+cartEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); } });
+groupSearch.addEventListener('input', () => renderGroups(groupSearch.value));
+groupSel.addEventListener('change', () => { renderSrc(); renderTree(); });
+platformSel.addEventListener('change', () => { renderSrc(); renderTree(); });
+
+buildChoices();
+syncUI();
+loadTemplates();
+if (META) {
+  $('#footer').textContent = `Firmware oficial: TWiLight Menu++ ${META.twilight.version} · nds-bootstrap ${META.twilight.bootstrap.version} · Pico Loader ${META.pico.version} · copiado el ${new Date().toLocaleDateString('es-ES')} · el zip se genera en tu navegador`;
+}
+</script>
+</body>
+</html>

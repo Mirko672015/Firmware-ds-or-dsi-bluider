@@ -1,0 +1,1 @@
+const AUToboot_FILES = [["SRESET.dat",214080],["boot.eng",76800],["boot.gb",76800],["boot.jp",76800],["loader.eng",76800],["SYSTEM/g6dsload.1",6],["SYSTEM/g6dsload.eng",76800],["_system_/_sys_data/r4i.sys",214080]];

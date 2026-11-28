@@ -1,0 +1,11 @@
+# archivos de sistema y basura
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+__pycache__/
+# el html autónomo de 253 MB NO va al repo: se genera con build-offline.py
+FlashCart-Builder.html
+index-offline-test.html
+# no subir nunca nada de la carpeta del bot
+.abacusai-bot/

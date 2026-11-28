@@ -1,0 +1,56 @@
+; ------------------------------------------------------------------
+;  Configuracion de ejemplo - tarjeta flashcart DS
+;  Generado por el configurador web
+;  Cartucho: {{NAME}}
+;  Sistema:  {{OS}} ({{OSFILE}})
+;  Fecha:    {{DATE}}
+; ------------------------------------------------------------------
+;
+;  Este archivo es una PLANTILLA de ejemplo. Los nombres de las
+;  claves son genericos: comprueba en el manual de tu tarjeta cuales
+;  usa tu firmware antes de confiar en el.
+;
+;  Instrucciones rapidas:
+;   1. Copia {{OSFILE}} a la raiz de la microSD.
+;   2. Copia este archivo como {{CONFIG}} en la raiz de la microSD.
+;   3. Crea las carpetas GAMES/ y SAVES/ (o deja que el firmware las cree).
+;   4. Mete la microSD en la tarjeta y arranca la consola.
+;
+
+[system]
+cart_name   = {{NAME}}
+os_file     = {{OSFILE}}
+boot_file   = {{OSFILE}}
+language    = es
+region      = EUR
+autoboot    = 1
+
+[video]
+; 0 = auto, 1 = forzar salida por la pantalla de la consola
+output      = 0
+brightness  = 3
+screen_swap = 0
+
+[sound]
+volume      = 3
+mute        = 0
+
+[save]
+save_dir    = SAVES
+autosave    = 1
+save_type   = auto
+
+[paths]
+roms        = GAMES
+cheats      = CHEATS
+themes      = THEMES
+
+[ui]
+theme       = default
+show_hidden = 0
+sort        = name
+
+[input]
+; mapeo por defecto del mando
+deadzone    = 8
+repeat      = 4

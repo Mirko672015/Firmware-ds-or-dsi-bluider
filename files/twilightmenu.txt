@@ -1,0 +1,31 @@
+# ------------------------------------------------------------------
+#  Configuracion de ejemplo - {{SOFTWARE}}
+#  Tarjeta: {{NAME}}   ·   Version: {{VERSION}}
+#  Generado: {{DATE}} desde {{HOST}}
+#
+#  Este archivo es una plantilla de referencia. TWiLight Menu++
+#  guarda su configuracion real en /_nds/TWiLightMenu/settings.ini
+#  y en el menu de ajustes de la propia consola; los nombres de las
+#  claves pueden cambiar entre versiones.
+# ------------------------------------------------------------------
+
+[SYSTEM]
+CART_NAME   = {{NAME}}
+LANGUAGE    = SPANISH
+FIRST_BOOT  = 1
+CARTCONFIRM = 0
+
+[NDS-BOOTSTRAP]
+BOOTSTRAP   = fat:/_nds/nds-bootstrap-release.nds
+HOMEBREW    = fat:/_nds/nds-bootstrap-release.nds
+
+[PATHS]
+ROMS        = fat:/roms/nds/
+SAVES       = fat:/roms/nds/saves/
+GBA_ROMS    = fat:/roms/gba/
+DSIWARE     = fat:/roms/dsi/
+
+[UI]
+THEME       = dark
+DSI_THEME   = dark
+AUTORUN     = 0

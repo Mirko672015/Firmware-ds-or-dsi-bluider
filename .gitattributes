@@ -1,0 +1,18 @@
+# Sin Git LFS: el firmware son binarios pequenos (ninguno pasa de 20 MB) y caben en el repo normal.
+# Marcar como binario lo que no debe tratarse como texto (evita avisos y diffs inutiles).
+*.nds   binary
+*.DAT   binary
+*.dat   binary
+*.srldr binary
+*.bin   binary
+*.uf2   binary
+*.zip   binary
+*.ico   binary
+*.bmp   binary
+*.png   binary
+*.gif   binary
+*.wav   binary
+*.mod   binary
+*.xm    binary
+*.it    binary
+*.s3m   binary

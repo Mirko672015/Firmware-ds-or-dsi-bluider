@@ -1,0 +1,3 @@
+Pon aqui tus ROMs de Game Boy Advance (.gba).
+
+GBARunner2 las abre desde el menu de TWiLight Menu++.

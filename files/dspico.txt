@@ -1,0 +1,20 @@
+# ------------------------------------------------------------------
+#  Configuracion de ejemplo - DSpico (firmware propio)
+#  Tarjeta: DSpico   ·   Version: {{VERSION}}
+#  Generado: {{DATE}} desde {{HOST}}
+#
+#  DSpico NO se configura con archivos en la microSD: su firmware
+#  (DSpico.uf2) se flashea en la placa RP2040 y el cartucho arranca
+#  lo que haya en la SD. Este archivo es solo una referencia.
+# ------------------------------------------------------------------
+
+[board]
+firmware    = DSpico.uf2   ; se flashea en la placa, no se copia a la SD
+
+[sd]
+roms        = /roms/nds
+boot_nds    = /BOOT.NDS
+
+[r4_mode]
+enabled     = 1
+note        = la SD debe ser de 4 GB o tener una sola particion en los primeros 4 GB

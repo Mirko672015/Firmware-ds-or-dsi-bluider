@@ -1,0 +1,23 @@
+# ------------------------------------------------------------------
+#  Configuracion de ejemplo - kernel de tu flashcart + autoboot
+#  Tarjeta: {{NAME}}
+#  Kernel: {{SOFTWARE}}   ·   Generado: {{DATE}} desde {{HOST}}
+#
+#  Aqui solo se genera la estructura: el kernel real de la tarjeta
+#  se descarga de su web oficial y el archivo de autoboot de
+#  TWiLight Menu++ ya va incluido en este zip.
+# ------------------------------------------------------------------
+
+[system]
+cart_name   = {{NAME}}
+autoboot    = /BOOT.NDS
+language    = es
+
+[files]
+roms        = GAMES
+saves       = SAVES
+themes      = THEMES
+
+[save]
+save_type   = .sav
+autosave    = 1

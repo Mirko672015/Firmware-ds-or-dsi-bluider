@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------
+#  Configuracion de ejemplo - Pico Loader
+#  Tarjeta: {{NAME}}   ·   Plataforma: {{PLATFORM}}
+#  Version: {{VERSION}}   ·   Generado: {{DATE}} desde {{HOST}}
+#
+#  Pico Loader no usa archivo de configuracion: se configura con
+#  los .bin de la carpeta /_pico y con los ajustes del propio
+#  cargador. Este archivo es solo una referencia de la estructura.
+# ------------------------------------------------------------------
+
+[platform]
+name        = {{PLATFORM}}
+
+[paths]
+loader_dir  = /_pico
+bios_arm7   = /_pico/biosnds7.rom   ; solo para DSiWare y roms cifradas
+roms        = /roms/nds
+saves       = /roms/nds/saves
+
+[options]
+dma_reads   = 1
+return_to_loader = 0

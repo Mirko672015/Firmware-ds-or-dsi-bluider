@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------
+#  Configuracion de ejemplo - Wood R4 (kernel clasico de R4/Acekard)
+#  Cartucho: {{NAME}}
+#  Software: {{OS}} ({{OSFILE}})
+#  Generado: {{DATE}}
+# ------------------------------------------------------------------
+
+[system]
+cart_name   = {{NAME}}
+os_file     = {{OSFILE}}
+boot_file   = {{OSFILE}}
+language    = es
+autoboot    = 0
+
+[files]
+roms        = GAMES
+saves       = SAVES
+cheats      = CHEATS
+themes      = THEMES
+
+[save]
+save_type   = .sav
+autosave    = 1
+
+[ui]
+theme       = zelda
+sort        = name
+trim        = 1
