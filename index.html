@@ -141,17 +141,6 @@
 
   .sub{display:none;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
   .sub.show{display:block}
-  .plat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
-  .plat-grid label{
-    display:flex;align-items:flex-start;gap:9px;padding:11px 13px;cursor:pointer;
-    background:var(--panel);border:1px solid var(--line);border-radius:10px;
-    font-size:13.5px;transition:border-color .15s,background .15s;
-  }
-  .plat-grid label:hover{border-color:#3b4a5a;background:var(--panel-2)}
-  .plat-grid input{margin-top:3px;accent-color:var(--accent-2)}
-  .plat-grid label:has(input:checked){border-color:rgba(94,224,160,.45);background:rgba(94,224,160,.06)}
-  .plat-grid b{font-weight:650}
-  .plat-grid small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:2px}
 
   .suggest{margin-top:8px;font-size:12.5px;color:var(--muted)}
   .suggest b{color:#cfe6da;font-weight:600}
@@ -236,7 +225,7 @@
   <header>
     <p class="kicker">FlashCart Builder</p>
     <h1>Tu microSD con el firmware ya dentro</h1>
-    <p class="lead">Solo Nintendo DS. La web mete el firmware real de TWiLight Menu++ y nds-bootstrap en el zip, junto con la configuración y la guía. Descomprimes en la microSD, la metes en la flashcart (o en la DSi) y arranca.</p>
+    <p class="lead">Elige tu tarjeta y el software. La web mete el firmware real en el zip —TWiLight Menu++, nds-bootstrap, Pico Loader y los archivos de autoboot— junto con la configuración y la guía. Descomprimes en la microSD, la metes en la tarjeta y arranca.</p>
   </header>
 
   <form id="form" novalidate>
@@ -245,20 +234,26 @@
       <div class="step-head"><span class="step-num">1</span><h2>Tu tarjeta</h2></div>
       <label for="cart">Nombre del modelo</label>
       <input type="text" id="cart" name="cart" maxlength="48" autocomplete="off"
-             placeholder="Ej.: R4 Gold Pro, DSTT, Acekard 2i, SuperCard DSTWO…">
+             placeholder="Ej.: R4 Gold Pro, DSTT, Acekard 2i, SuperCard DSTWO, DSpico…">
       <p class="suggest" id="suggest"></p>
-      <div class="sub" id="subDsi">
-        <p class="hint"><b>Solo para DSi:</b> TWiLight Menu++ no se instala en una DSi virgen. Hace falta <b>Unlaunch</b> (arranca <code>BOOT.NDS</code> desde la raíz de la SD) o <b>hiyaCFW</b> (icono de la carpeta <code>title/</code>). En una DS o DS Lite este modo no sirve.</p>
-      </div>
       <div class="sub" id="subPico">
-        <p class="hint"><b>Pico Loader necesita saber para qué tarjeta es:</b> elige la plataforma de la tuya. Sus <code>.bin</code> van a <code>/_pico</code> en la raíz de la SD. Si la tuya no está en la lista, este cargador no la soporta.</p>
-        <div class="plat-grid" id="platGrid"></div>
+        <label for="platform">Plataforma de Pico Loader</label>
+        <select id="platform"></select>
+        <p class="hint">Elige la que corresponda a tu tarjeta. Usar la plataforma equivocada puede dañarla.</p>
       </div>
     </section>
 
     <section class="card">
       <div class="step-head"><span class="step-num">2</span><h2>Software</h2></div>
       <div class="os-grid" id="osGrid"></div>
+      <div class="sub" id="subGroup">
+        <label for="group">Carpeta de autoboot para tu tarjeta</label>
+        <input type="search" id="groupSearch" placeholder="Busca tu tarjeta: r4i, dstt, acekard, dstwo…" autocomplete="off">
+        <div style="margin-top:10px">
+          <select id="group" size="8" style="font-family:var(--mono);font-size:12.5px"></select>
+        </div>
+        <p class="hint">Lista del README oficial de TWiLight Menu++. <b>BOOT.NDS</b> va en la raíz para arrancar desde el menú de la tarjeta; si tu tarjeta no lo lanza, prueba <b>BOOT_ALT.NDS</b>.</p>
+      </div>
       <div class="srcbox" id="srcbox"></div>
     </section>
 
@@ -273,10 +268,10 @@
       <div class="opts">
         <label class="chk"><input type="checkbox" id="withCfg" checked> Incluir config de ejemplo</label>
         <label class="chk"><input type="checkbox" id="withFolders" checked> Incluir carpetas de roms y partidas</label>
+        <label class="chk"><input type="checkbox" id="withKernel" checked> Incluir el kernel oficial de la tarjeta (modo autoboot)</label>
         <label class="chk"><input type="checkbox" id="addonVC" checked> AddOn de consolas virtuales (emuladores: NES, SNES, GB/GBC, Mega Drive, etc.)</label>
         <label class="chk"><input type="checkbox" id="addonMM" checked> AddOn multimedia (visor de fotos y reproductores de vídeo)</label>
-        <label class="chk"><input type="checkbox" id="addonGBA" checked> Soporte de Game Boy Advance (GBARunner2 + carpeta roms/gba, solo DS/DS Lite)</label>
-        <label class="chk"><input type="checkbox" id="withKernel" checked> Incluir el kernel oficial de la tarjeta (en modo Pico Loader, para arrancar desde el menú de la tarjeta)</label>
+        <label class="chk"><input type="checkbox" id="addonGBA" checked> Soporte de Game Boy Advance (GBARunner2 + carpeta roms/gba)</label>
         <label class="chk"><input type="checkbox" id="addonHB" checked> Homebrew Menu 0.11.0 (launcher devkitPro + apps ftpd/dslink en <code>nds/</code>)</label>
       </div>
     </section>
@@ -297,7 +292,7 @@
       <li><strong>Descomprime en la raíz</strong> de la microSD (FAT32), no dentro de una carpeta.</li>
       <li>Expulsa la tarjeta de forma segura y métela en la flashcart.</li>
       <li>Enciende la consola: el menú del software aparece sin más pasos.</li>
-      <li>Copia tus juegos <code>.nds</code> a <code>roms/nds</code>.</li>
+      <li>Copia tus juegos <code>.nds</code> a <code>roms/nds</code> o <code>GAMES</code>.</li>
     </ol>
     <div class="warnbox" id="warnbox">
       <b>Ojo:</b> el firmware va tal cual lo publica cada proyecto (GPL-3.0 / Zlib). La configuración de ejemplo es una plantilla: el software ajusta sus opciones reales desde la propia consola.
@@ -308,10 +303,13 @@
 </div>
 
 <script onerror="console.error('No se pudo cargar firmware/firmware.js')" src="firmware/firmware.js"></script>
-<script onerror="console.error('No se pudo cargar firmware/addons/_manifest.js')" src="firmware/addons/_manifest.js"></script>
-<script onerror="console.error('No se pudo cargar firmware/dsi/_manifest.js')" src="firmware/dsi/_manifest.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/autoboot/_groups.js')" src="firmware/autoboot/_groups.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/autoboot/_all.js')" src="firmware/autoboot/_all.js"></script>
 <script onerror="console.error('No se pudo cargar firmware/kernels/_manifest.js')" src="firmware/kernels/_manifest.js"></script>
 <script onerror="console.error('No se pudo cargar firmware/kernels/_meta.js')" src="firmware/kernels/_meta.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/kernels/_map.js')" src="firmware/kernels/_map.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/addons/_manifest.js')" src="firmware/addons/_manifest.js"></script>
+<script onerror="console.error('No se pudo cargar firmware/dsi/_manifest.js')" src="firmware/dsi/_manifest.js"></script>
 <script>
 /* ---------------- mini-zip (store, sin compresión, con CRC32) ---------------- */
 const CRC_TABLE = (() => {
@@ -399,46 +397,54 @@ function makeZip(files, date = new Date()) {
 
 /* ---------------- catálogo ---------------- */
 const META = (typeof FIRMWARE_META !== 'undefined') ? FIRMWARE_META : null;
-const ADDONS = (typeof ADDON_FILES !== 'undefined') ? ADDON_FILES : {};
-const DSI_FW = (typeof DSI_FW_MANIFEST !== 'undefined') ? DSI_FW_MANIFEST : null;   // TWiLight para DSi (SD/CFW)
-// Pico Loader: plataformas soportadas, en el orden en que se muestran.
-// Las que no tienen kernel oficial en este archivo se descargan igual (solo el cargador).
+const GROUPS = (typeof AUToboot_GROUPS !== 'undefined') ? AUToboot_GROUPS : [];
+const GROUP_MANIFEST = (typeof AUToboot_ALL !== 'undefined') ? AUToboot_ALL : {};   // manifiestos por grupo
 const KERNELS = (typeof KERNEL_FILES !== 'undefined') ? KERNEL_FILES : {};
 const KERNEL_INFO = (typeof KERNEL_META !== 'undefined') ? KERNEL_META : {};
-const PICO_PLATFORMS = [
-  { id: 'R4',        label: 'R4 / R4 SDHC',        kernel: 'r4new' },
-  { id: 'R4iDSN',    label: 'R4iDSN / R4i Gold',   kernel: 'r4idsn' },
-  { id: 'DSTT',      label: 'DSTT / TTDS',         kernel: 'dstt' },
-  { id: 'AK2',       label: 'Acekard 2 / 2i',      kernel: 'acekard2' },
-  { id: 'ACE3DS',    label: 'Ace3DS / R4 v1.18',   kernel: 'ace3ds' },
-  { id: 'M3DS',      label: 'M3 DS Real / G6 Real', kernel: 'm3' },
-  { id: 'SUPERCARD', label: 'SuperCard',           kernel: null },
-  { id: 'STARGATE',  label: 'Stargate 3DS',        kernel: null },
-  { id: 'DSPICO',    label: 'DSpico (placa propia)', kernel: null }
-];
+const KERNEL_FOR = (typeof KERNEL_MAP !== 'undefined') ? KERNEL_MAP : {};
+const ADDONS = (typeof ADDON_FILES !== 'undefined') ? ADDON_FILES : {};
+const DSI_FW = (typeof DSI_FW_MANIFEST !== 'undefined') ? DSI_FW_MANIFEST : null;   // TWiLight para DSi (SD/CFW)
+const PICO_PLATFORMS = META && META.pico ? Object.keys(META.pico.assets).map(n => n.replace(/^Pico_Loader_|\.zip$/g, '')) : ['DSPICO'];
 
-/* Solo Nintendo DS: dos modos, uno por consola. */
 const SOFTWARE = [
   {
-    id: 'ds',
-    name: 'Flashcart de DS / DS Lite',
-    sub: 'TWiLight Menu++ + nds-bootstrap en la microSD de la tarjeta',
+    id: 'twilight',
+    name: 'TWiLight Menu++',
+    sub: 'Firmware completo + nds-bootstrap, listo en la SD',
     tag: 'recomendado',
-    cfg: 'twilightmenu.txt'
+    cfg: 'twilightmenu.txt',
+    group: 'DSpico'
+  },
+  {
+    id: 'dsi',
+    name: 'TWiLight Menu++ para DSi',
+    sub: 'Para DSi con SD o con hiyaCFW/Unlaunch: BOOT.NDS + _nds + roms',
+    tag: 'para DSi',
+    cfg: 'twilighdsi.txt',
+    noKernel: true
   },
   {
     id: 'pico',
     name: 'Pico Loader',
-    sub: 'Cargador ligero para la flashcart: BOOT.NDS + _pico, sin menú de TWiLight',
-    tag: 'alternativa',
-    cfg: 'pico.txt'
+    sub: 'Cargador de roms para DSpico y muchas flashcarts',
+    tag: 'firmware',
+    cfg: 'pico.txt',
+    platform: 'DSPICO'
   },
   {
-    id: 'dsi',
-    name: 'Nintendo DSi (SD interna o hiyaCFW)',
-    sub: 'BOOT.NDS + _nds + title/ para Unlaunch o hiyaCFW',
-    tag: 'solo DSi',
-    cfg: 'twilighdsi.txt'
+    id: 'autoboot',
+    name: 'Kernel de la tarjeta + autoboot',
+    sub: 'Kernel oficial de tu modelo + TWiLight Menu++ para arrancar',
+    tag: 'firmware + kernel',
+    cfg: 'kernel.txt'
+  },
+  {
+    id: 'dspico',
+    name: 'DSpico (solo guía)',
+    sub: 'Su firmware se flashea en la placa; no va en la SD',
+    tag: 'sin binario',
+    old: true,
+    cfg: 'dspico.txt'
   }
 ];
 const HOSTS = { win: { label: 'Windows' }, mac: { label: 'macOS' }, linux: { label: 'Linux' } };
@@ -459,7 +465,7 @@ async function loadTemplates() {
 const $ = (s) => document.querySelector(s);
 const form = $('#form'), cartEl = $('#cart'), statusEl = $('#status'), btn = $('#btn'), treeEl = $('#tree');
 const grid = $('#osGrid'), srcbox = $('#srcbox'), prog = $('#progress'), bar = prog.querySelector('i');
-const suggestEl = $('#suggest');
+const groupSel = $('#group'), groupSearch = $('#groupSearch'), platformSel = $('#platform'), suggestEl = $('#suggest');
 
 const safeName = (s) => (s || '').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').slice(0, 48);
 const slug = (s) => safeName(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -470,17 +476,28 @@ const currentSW = () => SOFTWARE.find(s => s.id === (form.querySelector('input[n
 const currentHost = () => (form.querySelector('input[name="host"]:checked') || {}).value || 'win';
 const currentName = () => safeName(cartEl.value) || 'Mi flashcart DS';
 
-/* ---------------- aviso según el nombre de la tarjeta ---------------- */
-const R4_CLONES = /r4|dstt|acekard|ak2|m3|supercard|dstwo|ez-?flash|gecko|cyclo|dstwo|gold|hk|ttds|games n music|n-card|r6|isdso/i;
+/* ---------------- sugerencia por nombre de tarjeta ---------------- */
 function suggest() {
   const q = slug(cartEl.value);
   if (!q) { suggestEl.innerHTML = ''; return; }
-  if (R4_CLONES.test(cartEl.value)) {
-    suggestEl.innerHTML = `Tipo <b>flashcart de DS</b> detectado · se genera el firmware en la raíz de la SD. ` +
-      `Si tu tarjeta no arranca <code>BOOT.NDS</code> sola, usa el <b>kernel original</b> de la tarjeta y lanza TWiLight desde él.`;
-  } else {
-    suggestEl.innerHTML = '';
+  const hits = [];
+  for (const g of GROUPS) {
+    const hay = slug(g.id + ' ' + g.aliases.join(' '));
+    if (hay.includes(q) || g.aliases.some(a => slug(a).includes(q))) hits.push(g);
   }
+  if (!hits.length) { suggestEl.innerHTML = ''; return; }
+  const g = hits[0];
+  suggestEl.innerHTML = `Coincide con <b>${g.id}</b>` +
+    (g.aliases.length ? ` (${g.aliases.slice(0, 3).join(', ')}…)` : '') +
+    ` · <a href="#" id="applyGroup" style="color:var(--accent)">usar esta carpeta de autoboot</a>`;
+  const link = $('#applyGroup');
+  if (link) link.onclick = (e) => {
+    e.preventDefault();
+    const radio = form.querySelector('input[name="sw"][value="autoboot"]');
+    if (radio) radio.checked = true;
+    groupSel.value = g.id;
+    syncUI();
+  };
 }
 
 /* ---------------- UI ---------------- */
@@ -493,29 +510,31 @@ function buildChoices() {
       <span class="os-tag${sw.old ? ' old' : ''}">${sw.tag}</span>
       <span class="dot"></span>
     </label>`).join('');
-  const pg = $('#platGrid');
-  if (pg) pg.innerHTML = PICO_PLATFORMS.map((p, i) => `
-    <label>
-      <input type="radio" name="plat" value="${p.id}"${i === 0 ? ' checked' : ''}>
-      <span><b>${p.label}</b><small>${p.kernel && KERNELS[p.kernel] ? 'cargador + kernel oficial' : 'solo el cargador'}</small></span>
-    </label>`).join('');
+
+  platformSel.innerHTML = PICO_PLATFORMS.map(p => `<option value="${p}"${p === 'DSPICO' ? ' selected' : ''}>${p}</option>`).join('');
+  renderGroups('');
+}
+
+function renderGroups(q) {
+  const query = slug(q || '');
+  const keep = groupSel.value;
+  const list = GROUPS.filter(g => !query || slug(g.id + ' ' + g.aliases.join(' ')).includes(query));
+  groupSel.innerHTML = list.map(g => `<option value="${g.id}">${g.id}</option>`).join('');
+  if (keep && list.some(g => g.id === keep)) groupSel.value = keep;
 }
 
 function syncUI() {
   const sw = currentSW();
-  $('#subDsi').classList.toggle('show', sw.id === 'dsi');
-  const sp = $('#subPico');
-  if (sp) sp.classList.toggle('show', sw.id === 'pico');
+  $('#subPico').classList.toggle('show', sw.id === 'pico');
+  $('#subGroup').classList.toggle('show', sw.id === 'autoboot');
   renderSrc();
   renderTree();
 }
 
-const currentPlatform = () => PICO_PLATFORMS.find(p => p.id === ((document.querySelector('input[name="plat"]:checked') || {}).value)) || PICO_PLATFORMS[0];
-
 function renderSrc() {
   const sw = currentSW();
   if (!META) { srcbox.innerHTML = 'No se pudo cargar la información del firmware.'; return; }
-  if (sw.id === 'ds') {
+  if (sw.id === 'twilight') {
     const t = META.twilight, b = t.bootstrap;
     srcbox.innerHTML =
       `<span class="pill">firmware incluido</span>` +
@@ -530,6 +549,31 @@ function renderSrc() {
       `<a href="https://github.com/DS-Homebrew/TWiLightMenu/releases/tag/${t.version}" target="_blank" rel="noopener noreferrer">release oficial</a>` +
       `<span>+ <b>nds-bootstrap ${b.version}</b> · paquete <b>TWiLightMenu-DSi.7z</b></span>` +
       `<span style="color:#5a6673">En una DSi de verdad necesitas Unlaunch (o hiyaCFW) para arrancar BOOT.NDS desde la SD; con solo la cámara no basta.</span>`;
+  } else if (sw.id === 'pico') {
+    const p = META.pico;
+    srcbox.innerHTML =
+      `<span class="pill">firmware incluido</span>` +
+      `<b>Pico Loader ${p.version}</b> (${p.date}) · ${p.lic} · plataforma <b>${platformSel.value}</b> · ` +
+      `<a href="${p.url}" target="_blank" rel="noopener noreferrer">release oficial</a>`;
+  } else if (sw.id === 'autoboot') {
+    const t = META.twilight;
+    srcbox.innerHTML =
+      `<span class="pill">firmware incluido</span>` +
+      `<b>Autoboot de TWiLight Menu++ ${t.version}</b> · grupo <b>${groupSel.value || '—'}</b> · ` +
+      `<a href="${t.url}" target="_blank" rel="noopener noreferrer">release</a>` +
+      (() => {
+        const kid = KERNEL_FOR[groupSel.value];
+        const k = kid && KERNEL_INFO[kid];
+        if (!k) return `<span style="color:#5a6673">· sin kernel oficial en el archivo</span>`;
+        const n = (KERNELS[kid] || []).length;
+        return `<span>+ kernel <b>${k.label}</b> (${n} archivos) · <a href="${k.url}" target="_blank" rel="noopener noreferrer">descarga original</a></span>`;
+      })();
+  } else {
+    const d = META.dspico;
+    srcbox.innerHTML =
+      `<span class="pill" style="color:#f2d49b;background:rgba(240,179,75,.1);border-color:rgba(240,179,75,.3)">sin binario</span>` +
+      `<b>DSpico firmware ${d.version}</b> (${d.date}) · ${d.lic} · ${d.note} · ` +
+      `<a href="${d.url}" target="_blank" rel="noopener noreferrer">repo oficial</a>`;
   }
 }
 
@@ -569,7 +613,7 @@ function plan() {
     }
   };
 
-  if (sw.id === 'ds') {
+  if (sw.id === 'twilight') {
     addFw('twilight', '');
     if ($('#withFolders').checked) FIRMWARE.twilight.dirs.forEach(d => dirs.add(d));
     addAddons();
@@ -585,19 +629,23 @@ function plan() {
     }
     addAddons();
   } else if (sw.id === 'pico') {
-    // Pico Loader: los .bin de la plataforma elegida van a /_pico, y BOOT.NDS a la raíz
-    const plat = currentPlatform();
-    const list = (FIRMWARE.pico && FIRMWARE.pico.files) || [];
-    for (const [rel, size] of list) {
-      if (!rel.startsWith(plat.id + '/')) continue;
-      const name = '_pico/' + rel.slice(plat.id.length + 1);
-      files.push({ name, src: 'firmware/pico/' + rel, size });
-      lines.push(name);
-    }
+    const plat = platformSel.value;
+    addFw('pico', '_pico/', (rel) => rel.startsWith(plat + '/'));
     dirs.add('_pico');
-    // el kernel oficial de la tarjeta, si lo hay (si no, solo el cargador)
-    const kid = plat.kernel;
-    if ($('#withKernel') && $('#withKernel').checked && kid && KERNELS[kid] && KERNELS[kid].length) {
+    if ($('#withFolders').checked) { dirs.add('roms/nds'); dirs.add('roms/nds/saves'); }
+  } else if (sw.id === 'autoboot') {
+    const g = groupSel.value;
+    const man = GROUP_MANIFEST[g];
+    if (Array.isArray(man)) {
+      for (const [rel, size] of man) {
+        files.push({ name: rel, src: 'firmware/autoboot/' + g + '/' + rel, size });
+        lines.push(rel);
+        const parts = rel.split('/');
+        for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/'));
+      }
+    }
+    const kid = KERNEL_FOR[g];
+    if ($('#withKernel').checked && kid && KERNELS[kid]) {
       for (const [rel, size] of KERNELS[kid]) {
         files.push({ name: rel, src: 'firmware/kernels/' + kid + '/' + rel, size, kernel: kid });
         lines.push(rel);
@@ -605,7 +653,10 @@ function plan() {
         for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/'));
       }
     }
-    if ($('#withFolders') && $('#withFolders').checked) { dirs.add('roms/nds'); dirs.add('roms/nds/saves'); }
+    if ($('#withFolders').checked) { dirs.add('GAMES'); dirs.add('SAVES'); }
+    addAddons();
+  } else if (sw.id === 'dspico') {
+    if ($('#withFolders').checked) { dirs.add('roms/nds'); dirs.add('roms/nds/saves'); }
   }
   return { files, dirs, lines };
 }
@@ -613,6 +664,10 @@ function plan() {
 function renderTree() {
   const sw = currentSW();
   const { files, dirs } = plan();
+  if (sw.id === 'autoboot' && !groupSel.value) {
+    treeEl.innerHTML = '<span class="dim">Elige la carpeta de autoboot de tu tarjeta para ver el contenido.</span>';
+    return;
+  }
   const items = [...new Set(files.map(f => f.name))];
   const dlist = [...dirs].filter(d => !items.includes(d + '/'));
   let out = '';
@@ -644,18 +699,24 @@ async function build() {
   const name = currentName();
   const hostKey = currentHost(), host = HOSTS[hostKey];
   const date = new Date();
-  const plat = sw.id === 'pico' ? currentPlatform() : null;
-  const version = sw.id === 'pico'
-    ? `Pico Loader ${META.pico.version} (${plat.id})`
-    : `TWiLight Menu++ ${META.twilight.version} + nds-bootstrap ${META.twilight.bootstrap.version}` +
-      (sw.id === 'dsi' ? ' (DSi)' : ' (DS / DS Lite)');
+  const version = sw.id === 'twilight' ? `TWiLight Menu++ ${META.twilight.version} + nds-bootstrap ${META.twilight.bootstrap.version}`
+    : sw.id === 'dsi' ? `TWiLight Menu++ ${META.twilight.version} + nds-bootstrap ${META.twilight.bootstrap.version} (DSi)`
+    : sw.id === 'pico' ? `Pico Loader ${META.pico.version} (${platformSel.value})`
+    : sw.id === 'autoboot' ? `TWiLight Menu++ ${META.twilight.version} · autoboot ${groupSel.value || ''}`
+    : `DSpico firmware ${META.dspico.version}`;
 
   const { files, dirs, lines } = plan();
+  if (sw.id === 'autoboot' && !groupSel.value) throw new Error('elige la carpeta de autoboot de tu tarjeta');
+  if (sw.id === 'autoboot' && !files.length) throw new Error('no se pudo cargar el autoboot de ese grupo');
+  // DSpico no tiene binarios publicados (hay que compilarlos): su zip es solo guia + config,
+  // y sin esta salida intentaria leer archivos que no existen y daria 404.
+  if (sw.id === 'dspico') {
+    lines.push('(DSpico no tiene binarios publicados: este zip lleva solo la guia y la configuracion)');
+  }
   // comprobar que el manifiesto existe antes de leer: da un mensaje claro en vez de un 404
-  if (sw.id === 'ds' && !(FIRMWARE && FIRMWARE.twilight)) throw new Error('no se pudo cargar el firmware de TWiLight Menu++');
+  if (sw.id === 'twilight' && !(FIRMWARE && FIRMWARE.twilight)) throw new Error('no se pudo cargar el firmware de TWiLight Menu++');
   if (sw.id === 'dsi' && !DSI_FW) throw new Error('no se pudo cargar el firmware de TWiLight Menu++ para DSi');
   if (sw.id === 'pico' && !(FIRMWARE && FIRMWARE.pico)) throw new Error('no se pudo cargar Pico Loader');
-  if (sw.id === 'pico' && !plat) throw new Error('elige la plataforma de tu tarjeta');
 
   // sin rutas repetidas: si dos paquetes traen el mismo archivo (autoboot + kernel, o un AddOn
   // que ya viene en TWiLight), se queda una sola version y se avisa en el LEEME.
@@ -692,14 +753,7 @@ async function build() {
   // config + guía
   const vars = {
     NAME: name, SOFTWARE: sw.name, VERSION: version,
-    HOST: host.label,
-    PLATFORM: plat ? `${plat.label} (${plat.id})` : '',
-    KERNEL: (() => {
-      if (sw.id !== 'pico') return 'ninguno';
-      const kid = plat.kernel;
-      const k = kid && KERNEL_INFO[kid];
-      return k && KERNELS[kid] && KERNELS[kid].length ? `${k.label} (${k.file})` : 'no incluido: solo el cargador de Pico Loader';
-    })(),
+    PLATFORM: platformSel.value, HOST: host.label,
     DATE: date.toLocaleDateString('es-ES', { year: 'numeric', month: '2-digit', day: '2-digit' }),
     TREE: (lines.length ? lines.slice(0, 25).map(l => '  ' + l) : ['  (solo guía y configuración)']).join('\n') +
       (lines.length > 25 ? `\n  … y ${lines.length - 25} más` : ''),
@@ -711,24 +765,24 @@ async function build() {
       if ($('#addonHB') && $('#addonHB').checked) out.push('Homebrew Menu 0.11.0 en _homebrew/hbmenu (NO se copia a la raiz: sustituiria el arranque de TWiLight)');
       return out.length ? out.join(' y ') : 'ninguno';
     })(),
-    NOTES: sw.id === 'pico'
-      ? '  * Los .bin del cargador van en /_pico; BOOT.NDS va en la raiz de la SD.\n' +
-        `  * Plataforma elegida: ${plat.label} (${plat.id}). No la cambies por la de otra tarjeta.\n` +
-        '  * Copia tus juegos .nds a roms/nds (o a la raiz).\n' +
+    KERNEL: (() => {
+      const kid = KERNEL_FOR[groupSel.value];
+      const k = kid && KERNEL_INFO[kid];
+      return k ? `${k.label} (${k.file})` : 'ninguno (usa el que ya tengas en la SD)';
+    })(),
+    NOTES: sw.id === 'twilight'
+      ? '  * Este zip ya trae TWiLight Menu++ completo: no hace falta descargar nada más.\n' +
+        '  * En DSi o 3DS necesitas ademas Unlaunch / CFW para arrancar desde la SD de la consola.\n' +
+        '  * Usa solo copias de seguridad de juegos que poseas.'
+      : sw.id === 'pico'
+      ? '  * Pico Loader necesita la carpeta /_pico con los .bin: ya van incluidos.\n' +
         '  * Para DSiWare y roms cifradas hace falta /_pico/biosnds7.rom (BIOS ARM7 de una DS).\n' +
-        '  * Pico Loader no tiene menu de temas ni emuladores: solo lanza los .nds.\n' +
-        '  * Usa solo copias de seguridad de juegos que poseas.'
-      : sw.id === 'dsi'
-      ? '  * Solo para Nintendo DSi: hace falta Unlaunch o hiyaCFW ya instalados.\n' +
-        '  * Unlaunch: elige BOOT.NDS en su menu. hiyaCFW: abre el icono de la carpeta title/.\n' +
-        '  * Los juegos de DSi (roms/dsi) y DSiWare necesitan DSi y nds-bootstrap.\n' +
-        '  * manual.srldr (20 MB) se puede borrar si te falta espacio.\n' +
-        '  * Usa solo copias de seguridad de juegos que poseas.'
-      : '  * Solo para Nintendo DS / DS Lite con flashcart: TWiLight Menu++ va en la raiz de la SD.\n' +
-        '  * Si tu tarjeta no arranca BOOT.NDS sola, deja su kernel original y lanza TWiLight desde el.\n' +
-        '  * Si no arranca, prueba a renombrar BOOT_ALT.NDS a BOOT.NDS.\n' +
-        '  * Los juegos de DSi (roms/dsi) no funcionan en una DS normal.\n' +
-        '  * Usa solo copias de seguridad de juegos que poseas.'
+        '  * No cambies la plataforma del cargador por la de otra tarjeta.'
+      : sw.id === 'autoboot'
+      ? `  * El archivo de autoboot del grupo "${groupSel.value}" va en la raiz de la SD.\n` +
+        '  * El kernel propio de la tarjeta se mantiene: esto solo lanza TWiLight Menu++.\n' +
+        '  * Necesita la carpeta /_nds de TWiLight Menu++ en la SD (modo Twilight la crea).'
+      : '  * DSpico: flashea DSpico.uf2 en la placa; la SD solo lleva roms y /BOOT.NDS.'
   };
 
   if ($('#withCfg').checked && TPL[sw.cfg]) {
@@ -772,15 +826,18 @@ form.addEventListener('submit', async (e) => {
   }
 });
 form.addEventListener('change', () => { syncUI(); });
-form.addEventListener('input', () => { renderTree(); });
+form.addEventListener('input', (e) => { if (e.target === groupSearch) return; renderTree(); });
 cartEl.addEventListener('input', () => { suggest(); renderTree(); });
 cartEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); } });
+groupSearch.addEventListener('input', () => renderGroups(groupSearch.value));
+groupSel.addEventListener('change', () => { renderSrc(); renderTree(); });
+platformSel.addEventListener('change', () => { renderSrc(); renderTree(); });
 
 buildChoices();
 syncUI();
 loadTemplates();
 if (META) {
-  $('#footer').textContent = `Firmware oficial: TWiLight Menu++ ${META.twilight.version} · nds-bootstrap ${META.twilight.bootstrap.version} · copiado el ${new Date().toLocaleDateString('es-ES')} · el zip se genera en tu navegador`;
+  $('#footer').textContent = `Firmware oficial: TWiLight Menu++ ${META.twilight.version} · nds-bootstrap ${META.twilight.bootstrap.version} · Pico Loader ${META.pico.version} · copiado el ${new Date().toLocaleDateString('es-ES')} · el zip se genera en tu navegador`;
 }
 </script>
 </body>
